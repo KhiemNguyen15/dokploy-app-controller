@@ -25,6 +25,8 @@ Keep `.env` private; it contains credentials that can control your Dokploy Compo
 
 GitHub Actions builds the image on pull requests and publishes it to GHCR when code is pushed to `master` or a `v*` tag. Pull requests only build; they do not publish. The default branch publishes `latest`, and every published image also gets a commit SHA tag.
 
+The published image supports `linux/amd64` and `linux/arm64`; Docker Compose selects the matching image for the host automatically.
+
 The image package may be private. If so, log in on the Compose host with a GitHub personal access token that has `read:packages` access. Public GHCR packages can be pulled without logging in.
 
 Set `IMAGE_TAG` in `.env` to `latest`, a release tag such as `v1.2.3`, or a `sha-...` tag. The default is `latest`.
