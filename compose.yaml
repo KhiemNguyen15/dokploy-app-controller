@@ -1,6 +1,6 @@
 services:
   bot:
-    build: .
+    image: ghcr.io/khiemnguyen15/dokploy-app-controller:${IMAGE_TAG:-latest}
     environment:
       DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN:?Set DISCORD_BOT_TOKEN in .env}
       DISCORD_APPLICATION_ID: ${DISCORD_APPLICATION_ID:?Set DISCORD_APPLICATION_ID in .env}

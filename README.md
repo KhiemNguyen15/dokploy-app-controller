@@ -19,13 +19,20 @@ Commands are registered only in the configured Discord server. Every command and
 
 Keep `.env` private; it contains credentials that can control your Dokploy application.
 
-## Run with Docker Compose
+## Build and run with Docker Compose
+
+GitHub Actions builds the image on pull requests and publishes it to GHCR when code is pushed to `master` or a `v*` tag. Pull requests only build; they do not publish. The default branch publishes `latest`, and every published image also gets a commit SHA tag.
+
+The image package may be private. If so, log in on the Compose host with a GitHub personal access token that has `read:packages` access. Public GHCR packages can be pulled without logging in.
+
+Set `IMAGE_TAG` in `.env` to `latest`, a release tag such as `v1.2.3`, or a `sha-...` tag. The default is `latest`.
 
 ```sh
-docker compose up --build -d
+docker compose pull
+docker compose up -d
 docker compose logs -f bot
 ```
 
-The bot makes outbound connections to Discord and Dokploy, so Compose does not publish any ports. To update it after a code change, run `docker compose up --build -d` again.
+After a new image is published, run `docker compose pull && docker compose up -d` to update the bot. The bot makes outbound connections to Discord and Dokploy, so Compose does not publish any ports.
 
 `DOKPLOY_BASE_URL` should be the Dokploy server origin, for example `https://dokploy.example.com` (without `/api`). Use HTTPS when connecting over an untrusted network.
