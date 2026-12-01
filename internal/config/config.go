@@ -15,7 +15,7 @@ type Config struct {
 	DiscordAllowedUserIDs map[string]struct{}
 	DokployBaseURL        string
 	DokployAPIKey         string
-	DokployApplicationID  string
+	DokployComposeID      string
 }
 
 func Load() (Config, error) {
@@ -40,7 +40,7 @@ func Load() (Config, error) {
 	if cfg.DokployAPIKey, err = required("DOKPLOY_API_KEY"); err != nil {
 		return cfg, err
 	}
-	if cfg.DokployApplicationID, err = required("DOKPLOY_APPLICATION_ID"); err != nil {
+	if cfg.DokployComposeID, err = required("DOKPLOY_COMPOSE_ID"); err != nil {
 		return cfg, err
 	}
 	return cfg, nil

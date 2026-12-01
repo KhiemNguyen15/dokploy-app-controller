@@ -18,7 +18,7 @@ func main() {
 		log.Fatal(err)
 	}
 
-	controller := bot.New(cfg, dokploy.New(cfg.DokployBaseURL, cfg.DokployAPIKey, cfg.DokployApplicationID))
+	controller := bot.New(cfg, dokploy.New(cfg.DokployBaseURL, cfg.DokployAPIKey, cfg.DokployComposeID))
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 

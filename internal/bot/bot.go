@@ -45,17 +45,17 @@ func (c *Controller) Run(ctx context.Context) error {
 }
 
 var commands = []*discordgo.ApplicationCommand{
-	{Name: "status", Description: "Show the Dokploy-reported status of the application"},
-	{Name: "redeploy", Description: "Request a redeploy of the application"},
-	{Name: "stop", Description: "Stop the application after confirmation"},
-	{Name: "start", Description: "Start the application"},
+	{Name: "status", Description: "Show the Dokploy-reported status of the Compose project"},
+	{Name: "redeploy", Description: "Request a redeploy of the Compose project"},
+	{Name: "stop", Description: "Stop the Compose project after confirmation"},
+	{Name: "start", Description: "Start the Compose project"},
 }
 
 func (c *Controller) onInteraction(s *discordgo.Session, event *discordgo.InteractionCreate) {
 	i := event.Interaction
 	userID := interactionUserID(i)
 	if _, allowed := c.config.DiscordAllowedUserIDs[userID]; !allowed {
-		c.respondPrivate(s, i, "You are not allowed to control this application.")
+		c.respondPrivate(s, i, "You are not allowed to control this Compose project.")
 		return
 	}
 	if i.GuildID != c.config.DiscordGuildID {
@@ -75,14 +75,14 @@ func (c *Controller) handleCommand(s *discordgo.Session, i *discordgo.Interactio
 	switch i.ApplicationCommandData().Name {
 	case "status":
 		c.runAction(s, i, func(ctx context.Context) (string, error) {
-			app, err := c.dokploy.Status(ctx)
+			compose, err := c.dokploy.Status(ctx)
 			if err != nil {
 				return "", err
 			}
-			if app.Name != "" {
-				return fmt.Sprintf("Dokploy reports %s status: %s.", app.Name, app.ApplicationStatus), nil
+			if compose.Name != "" {
+				return fmt.Sprintf("Dokploy reports %s status: %s.", compose.Name, compose.ComposeStatus), nil
 			}
-			return "Dokploy reports application status: " + app.ApplicationStatus + ".", nil
+			return "Dokploy reports Compose status: " + compose.ComposeStatus + ".", nil
 		})
 	case "redeploy":
 		c.runAction(s, i, func(ctx context.Context) (string, error) {
@@ -123,14 +123,14 @@ func (c *Controller) runAction(s *discordgo.Session, i *discordgo.Interaction, a
 func (c *Controller) confirmStop(s *discordgo.Session, i *discordgo.Interaction, userID string) {
 	components := []discordgo.MessageComponent{
 		discordgo.ActionsRow{Components: []discordgo.MessageComponent{
-			discordgo.Button{Label: "Stop application", Style: discordgo.DangerButton, CustomID: "stop:confirm:" + userID},
+			discordgo.Button{Label: "Stop Compose project", Style: discordgo.DangerButton, CustomID: "stop:confirm:" + userID},
 			discordgo.Button{Label: "Cancel", Style: discordgo.SecondaryButton, CustomID: "stop:cancel:" + userID},
 		}},
 	}
 	if err := s.InteractionRespond(i, &discordgo.InteractionResponse{
 		Type: discordgo.InteractionResponseChannelMessageWithSource,
 		Data: &discordgo.InteractionResponseData{
-			Content:    "Stop the configured application?",
+			Content:    "Stop the configured Compose project?",
 			Flags:      discordgo.MessageFlagsEphemeral,
 			Components: components,
 		},

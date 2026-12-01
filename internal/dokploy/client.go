@@ -13,22 +13,22 @@ import (
 )
 
 type Client struct {
-	baseURL       string
-	apiKey        string
-	applicationID string
-	httpClient    *http.Client
+	baseURL    string
+	apiKey     string
+	composeID  string
+	httpClient *http.Client
 }
 
-type Application struct {
-	Name              string `json:"name"`
-	ApplicationStatus string `json:"applicationStatus"`
+type Compose struct {
+	Name          string `json:"name"`
+	ComposeStatus string `json:"composeStatus"`
 }
 
-func New(baseURL, apiKey, applicationID string) *Client {
+func New(baseURL, apiKey, composeID string) *Client {
 	return &Client{
-		baseURL:       strings.TrimRight(baseURL, "/"),
-		apiKey:        apiKey,
-		applicationID: applicationID,
+		baseURL:   strings.TrimRight(baseURL, "/"),
+		apiKey:    apiKey,
+		composeID: composeID,
 		httpClient: &http.Client{
 			Timeout: 20 * time.Second,
 			CheckRedirect: func(_ *http.Request, _ []*http.Request) error {
@@ -38,34 +38,34 @@ func New(baseURL, apiKey, applicationID string) *Client {
 	}
 }
 
-func (c *Client) Status(ctx context.Context) (Application, error) {
-	var app Application
-	path := "/api/application.one?applicationId=" + url.QueryEscape(c.applicationID)
-	if err := c.request(ctx, http.MethodGet, path, nil, &app); err != nil {
-		return app, err
+func (c *Client) Status(ctx context.Context) (Compose, error) {
+	var compose Compose
+	path := "/api/compose.one?composeId=" + url.QueryEscape(c.composeID)
+	if err := c.request(ctx, http.MethodGet, path, nil, &compose); err != nil {
+		return compose, err
 	}
-	if app.ApplicationStatus == "" {
-		return app, fmt.Errorf("Dokploy response did not include applicationStatus")
+	if compose.ComposeStatus == "" {
+		return compose, fmt.Errorf("Dokploy response did not include composeStatus")
 	}
-	return app, nil
+	return compose, nil
 }
 
 func (c *Client) Redeploy(ctx context.Context) error {
-	return c.action(ctx, "application.redeploy")
+	return c.action(ctx, "compose.redeploy")
 }
 
 func (c *Client) Start(ctx context.Context) error {
-	return c.action(ctx, "application.start")
+	return c.action(ctx, "compose.start")
 }
 
 func (c *Client) Stop(ctx context.Context) error {
-	return c.action(ctx, "application.stop")
+	return c.action(ctx, "compose.stop")
 }
 
 func (c *Client) action(ctx context.Context, endpoint string) error {
 	body := struct {
-		ApplicationID string `json:"applicationId"`
-	}{ApplicationID: c.applicationID}
+		ComposeID string `json:"composeId"`
+	}{ComposeID: c.composeID}
 	return c.request(ctx, http.MethodPost, "/api/"+endpoint, body, nil)
 }
 
