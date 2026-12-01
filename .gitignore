@@ -29,6 +29,10 @@ go.work.sum
 # env file
 .env
 
+# Local build output
+/bin/
+/cmd/
+
 # Editor/IDE
 # .idea/
 # .vscode/
