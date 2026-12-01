@@ -31,7 +31,6 @@ go.work.sum
 
 # Local build output
 /bin/
-/cmd/
 
 # Editor/IDE
 # .idea/
